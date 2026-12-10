@@ -46,6 +46,7 @@
         <test.camel-quarkus-3-33.camel-version>4.18.0</test.camel-quarkus-3-33.camel-version>
         <test.camel-quarkus-3-39.camel-version>4.22.0</test.camel-quarkus-3-39.camel-version>
         <test.camel-quarkus-4-0.camel-version>4.23.0</test.camel-quarkus-4-0.camel-version>
+        <test.camel-quarkus-3-40.version>3.40.1</test.camel-quarkus-3-40.version>
 
         <test.camel-tahu-version>1.0.18</test.camel-tahu-version>
     </properties>
@@ -813,6 +814,20 @@
                                     <groupId>org.apache.camel</groupId>
                                     <artifactId>camel-jackson3xml</artifactId>
                                     <version>${test.camel-quarkus-4-0.camel-version}</version>
+                                    <outputDirectory>${rewrite-tmp-classpath}</outputDirectory>
+                                </artifactItem>
+
+                                <!-- Camel Quarkus 3.40 types moved in Camel Quarkus 4.0 -->
+                                <artifactItem>
+                                    <groupId>org.apache.camel.quarkus</groupId>
+                                    <artifactId>camel-quarkus-core-deployment</artifactId>
+                                    <version>${test.camel-quarkus-3-40.version}</version>
+                                    <outputDirectory>${rewrite-tmp-classpath}</outputDirectory>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>org.apache.camel.quarkus</groupId>
+                                    <artifactId>camel-quarkus-langchain4j-ingest</artifactId>
+                                    <version>${test.camel-quarkus-3-40.version}</version>
                                     <outputDirectory>${rewrite-tmp-classpath}</outputDirectory>
                                 </artifactItem>
 

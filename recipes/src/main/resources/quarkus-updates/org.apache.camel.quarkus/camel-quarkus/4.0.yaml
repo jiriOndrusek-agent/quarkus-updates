@@ -15,7 +15,11 @@
 #
 
 #####
+# Camel Quarkus 4.0 upgrades Camel from 4.22 to 4.24, so both Camel recipes run here.
 # Rules coming from https://camel.apache.org/manual/camel-4x-upgrade-guide-4_23.html
+# and https://camel.apache.org/manual/camel-4x-upgrade-guide-4_24.html
+# Camel Quarkus specific rules coming from
+# https://github.com/apache/camel-quarkus/blob/main/docs/modules/ROOT/pages/migration-guide/4.0.0.adoc
 #####
 
 #####
@@ -23,9 +27,71 @@
 #####
 ---
 type: specs.openrewrite.org/v1beta/recipe
-name: io.quarkus.updates.camel.camel423.CamelQuarkusMigrationRecipe
-displayName: Migrates `camel 4.22` application to `camel 4.23`
-description: Migrates `camel 4.22` Quarkus application to `camel 4.23`.
+name: io.quarkus.updates.camel.camel424.CamelQuarkusMigrationRecipe
+displayName: Migrates `camel 4.22` application to `camel 4.24`
+description: Migrates `camel 4.22` Quarkus application to `camel 4.24`.
 recipeList:
-  # use the recipe from camel upgrade recipes project
+  # use the recipes from camel upgrade recipes project
   - org.apache.camel.upgrade.camel423.CamelMigrationRecipe
+  - org.apache.camel.upgrade.camel424.CamelMigrationRecipe
+  # Configuration properties duplicating Apache Camel options removed
+  - org.openrewrite.quarkus.ChangeQuarkusPropertyKey:
+      oldPropertyKey: quarkus\.camel\.trace\.(.*)
+      newPropertyKey: camel.trace.$1
+      changeAllProfiles: true
+  - org.openrewrite.quarkus.ChangeQuarkusPropertyKey:
+      oldPropertyKey: quarkus\.camel\.type-converter\.statistics-enabled
+      newPropertyKey: camel.main.typeConverterStatisticsEnabled
+      changeAllProfiles: true
+  - org.openrewrite.quarkus.ChangeQuarkusPropertyKey:
+      oldPropertyKey: quarkus\.camel\.source-location-enabled
+      newPropertyKey: camel.main.sourceLocationEnabled
+      changeAllProfiles: true
+  # Removed extensions with a single replacement
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.apache.camel.quarkus
+      oldArtifactId: camel-quarkus-csimple
+      newArtifactId: camel-quarkus-core
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.apache.camel.quarkus
+      oldArtifactId: camel-quarkus-splunk
+      newArtifactId: camel-quarkus-splunk-hec
+  # Removed extensions that need no replacement
+  - org.openrewrite.java.dependencies.RemoveDependency:
+      groupId: org.apache.camel.quarkus
+      artifactId: camel-quarkus-headersmap
+  - org.openrewrite.java.dependencies.RemoveDependency:
+      groupId: org.apache.camel.quarkus
+      artifactId: camel-quarkus-reactive-executor
+  - org.openrewrite.java.dependencies.RemoveDependency:
+      groupId: org.apache.camel.quarkus
+      artifactId: camel-quarkus-threadpoolfactory-vertx
+  # Deprecated camel-quarkus-junit5 removed (same steps as 3.31.yaml, which a 3.40 -> 4.0 update does not run)
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: org.apache.camel.test.junit5
+      newPackageName: org.apache.camel.test.junit6
+      recursive: true
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.apache.camel.quarkus
+      oldArtifactId: camel-quarkus-junit5
+      newArtifactId: camel-quarkus-junit
+  # LangChain4j Ingest: the engine moved to the camel-langchain4j-ingest component
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.apache.camel.quarkus.component.langchain4j.ingest.core.IngestResult
+      newFullyQualifiedTypeName: org.apache.camel.component.langchain4j.ingest.IngestResult
+  - org.openrewrite.java.ReplaceConstantWithAnotherConstant:
+      existingFullyQualifiedConstantName: org.apache.camel.quarkus.component.langchain4j.ingest.core.IngestService.METADATA_DOCUMENT_ID
+      fullyQualifiedConstantName: org.apache.camel.component.langchain4j.ingest.LangChain4jIngest.METADATA_DOCUMENT_ID
+  - org.openrewrite.java.ReplaceConstantWithAnotherConstant:
+      existingFullyQualifiedConstantName: org.apache.camel.quarkus.component.langchain4j.ingest.core.IngestService.METADATA_PIPELINE
+      fullyQualifiedConstantName: org.apache.camel.component.langchain4j.ingest.LangChain4jIngest.METADATA_PIPELINE
+  # Core extension build items relocated
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.apache.camel.quarkus.core.deployment.main.spi.CamelMainBuildItem
+      newFullyQualifiedTypeName: org.apache.camel.quarkus.core.deployment.spi.CamelMainBuildItem
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.apache.camel.quarkus.core.deployment.main.spi.CamelMainListenerBuildItem
+      newFullyQualifiedTypeName: org.apache.camel.quarkus.core.deployment.spi.CamelMainListenerBuildItem
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.apache.camel.quarkus.core.deployment.main.CamelMainHelper
+      newFullyQualifiedTypeName: org.apache.camel.quarkus.core.deployment.util.CamelMainHelper

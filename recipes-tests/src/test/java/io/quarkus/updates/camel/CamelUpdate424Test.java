@@ -10,7 +10,7 @@ public class CamelUpdate424Test extends org.apache.camel.upgrade.CamelUpdate424T
         //let the parser be initialized in the camel parent
         super.defaults(spec);
         //recipe has to be loaded differently
-        CamelQuarkusTestUtil.recipe4_1(spec)
+        CamelQuarkusTestUtil.recipe4_0(spec)
                 .typeValidationOptions(TypeValidation.none());
     }
 

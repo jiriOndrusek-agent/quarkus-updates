@@ -114,10 +114,6 @@ public class CamelQuarkusTestUtil {
         return recipeForVersion("4.0", spec, activeRecipes);
     }
 
-    public static RecipeSpec recipe4_1(RecipeSpec spec, String... activeRecipes) {
-        return recipeForVersion("4.1", spec, activeRecipes);
-    }
-
     private static RecipeSpec recipeForVersion(String version, RecipeSpec spec, String... activeRecipes) {
         if(activeRecipes.length == 0) {
             return recipe(spec, version);
@@ -152,8 +148,7 @@ public class CamelQuarkusTestUtil {
             case "3.40" -> new String[] {"io.quarkus.updates.camel.camel422_1.CamelQuarkusMigrationRecipe"};
             case "3.40.1" -> new String[] {"io.quarkus.updates.camel.camel422_2.CamelQuarkusMigrationRecipe"};
             case "3.40.2" -> new String[] {"io.quarkus.updates.camel.camel422_3.CamelQuarkusMigrationRecipe"};
-            case "4.0" -> new String[] {"io.quarkus.updates.camel.camel423.CamelQuarkusMigrationRecipe"};
-            case "4.1" -> new String[] {"io.quarkus.updates.camel.camel424.CamelQuarkusMigrationRecipe"};
+            case "4.0" -> new String[] {"io.quarkus.updates.camel.camel424.CamelQuarkusMigrationRecipe"};
             default -> throw new IllegalArgumentException("Version '" + version + "' is not allowed!");
         };
         return recipe(spec, version, defaultRecipes);
